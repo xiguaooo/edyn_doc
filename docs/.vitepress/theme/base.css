@@ -1,0 +1,165 @@
+/* ============================================================
+   伊甸园史记 · 视觉系统 v2「鎏金档案馆」
+   纸 / 墨 / 朱印 / 黄铜 —— 编年档案馆基调
+   ============================================================ */
+
+:root {
+  /* 纸与墨 */
+  --paper: #f4efe3;
+  --paper-2: #ebe4d3;
+  --paper-3: #e3dac4;
+  --card: #fdfaf2;
+  --ink: #1b1710;
+  --ink-2: #55503f;
+  --ink-3: #8d8672;
+  --line: #e2d9c4;
+  --line-2: #c6bb9f;
+  /* 朱 / 石绿 / 靛 / 金 */
+  --red: #b03a26;
+  --red-deep: #93301f;
+  --red-soft: #f2e2d8;
+  --green: #2f6155;
+  --gold: #9c7522;
+  --gold-light: #c9a44f;
+  --blue: #37647c;
+
+  --serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
+  --sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", -apple-system, system-ui, sans-serif;
+  --mono: "SF Mono", "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
+
+  /* 阴影分层：贴近的锐边 + 远处的柔光 */
+  --sh-1: 0 1px 2px rgb(52 40 18 / .06), 0 4px 10px -6px rgb(52 40 18 / .1);
+  --sh-2: 0 2px 4px rgb(52 40 18 / .06), 0 12px 28px -18px rgb(52 40 18 / .22);
+  --sh-3: 0 4px 10px rgb(52 40 18 / .07), 0 30px 60px -34px rgb(52 40 18 / .35);
+  --sh-inset: inset 0 1px 0 rgb(255 255 255 / .7);
+
+  /* 玻璃 */
+  --glass-bg: color-mix(in srgb, var(--paper) 72%, transparent);
+  --glass-brd: color-mix(in srgb, var(--line-2) 60%, transparent);
+  --grain-opacity: .05;
+
+  --ease: cubic-bezier(.22, .68, .22, 1);
+  --ease-out: cubic-bezier(.16, .84, .28, 1);
+
+  --vp-c-brand-1: var(--red);
+  --vp-c-brand-2: #c1503a;
+  --vp-c-brand-3: var(--red-deep);
+  --vp-c-brand-soft: var(--red-soft);
+  --vp-c-bg: var(--paper);
+  --vp-c-bg-alt: var(--paper-2);
+  --vp-c-bg-elv: var(--card);
+  --vp-c-bg-soft: var(--paper-2);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-2);
+  --vp-c-text-3: var(--ink-3);
+  --vp-c-divider: var(--line);
+  --vp-c-border: var(--line-2);
+  --vp-c-gutter: var(--line);
+  --vp-font-family-base: var(--sans);
+  --vp-font-family-mono: var(--mono);
+  --vp-nav-height: 72px;
+  --vp-nav-logo-height: 38px;
+  --vp-layout-max-width: 1480px;
+  --vp-sidebar-width: 268px;
+}
+
+.dark {
+  --paper: #14110c;
+  --paper-2: #1c1812;
+  --paper-3: #241f17;
+  --card: #221d15;
+  --ink: #efe8d8;
+  --ink-2: #b0a893;
+  --ink-3: #7e7561;
+  --line: #332c1f;
+  --line-2: #4a4030;
+  --red: #dd7a5f;
+  --red-deep: #e79076;
+  --red-soft: #33201a;
+  --green: #7fb3a3;
+  --gold: #cfa952;
+  --gold-light: #e2c47c;
+  --blue: #7fa9c2;
+
+  --sh-1: 0 1px 2px rgb(0 0 0 / .4), 0 4px 12px -6px rgb(0 0 0 / .5);
+  --sh-2: 0 2px 6px rgb(0 0 0 / .4), 0 14px 30px -18px rgb(0 0 0 / .7);
+  --sh-3: 0 6px 14px rgb(0 0 0 / .45), 0 34px 66px -34px rgb(0 0 0 / .85);
+  --sh-inset: inset 0 1px 0 rgb(255 255 255 / .06);
+
+  --glass-bg: color-mix(in srgb, var(--paper) 76%, transparent);
+  --glass-brd: color-mix(in srgb, var(--line-2) 55%, transparent);
+  --grain-opacity: .035;
+
+  --vp-c-brand-1: var(--red);
+  --vp-c-brand-2: #e79076;
+  --vp-c-brand-3: #c96247;
+  --vp-c-brand-soft: #33201a;
+}
+
+html { color-scheme: light; scroll-behavior: smooth; }
+html.dark { color-scheme: dark; }
+
+/* ---------- 纸面：底色 + 纤维颗粒 + 顶部暖光 ---------- */
+
+/* 纸纹直接画在画布背景上：
+   早先是一层 position:fixed + mix-blend-mode 的噪点，等于每一帧都要把整个视口
+   重新混合一次，滚动越顺的机器越吃亏。改成背景图后它在绘制时就烘进画布，
+   滚动不再产生任何合成开销。*/
+html {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.10 0 0 0 0 0.08 0 0 0 0 0.05 0 0 0 0.075 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: scroll;
+}
+
+html.dark {
+  background-color: var(--paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 0.96 0 0 0 0 0.88 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+body {
+  background: transparent;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  top: -260px;
+  left: 50%;
+  width: min(1100px, 120vw);
+  height: 620px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgb(176 58 38 / .07), transparent 68%);
+}
+
+.dark body::after { background: radial-gradient(ellipse at 50% 50%, rgb(207 169 82 / .08), transparent 68%); }
+
+#app { position: relative; z-index: 1; }
+
+::selection { background: rgb(176 58 38 / .85); color: #fdfaf2; }
+.dark ::selection { background: rgb(221 122 95 / .7); color: #14110c; }
+
+/* 滚动条 */
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: content-box;
+  background-color: var(--line-2);
+}
+::-webkit-scrollbar-thumb:hover { background-color: var(--ink-3); }
+
+/* ---------- 焦点环 ---------- */
+
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+

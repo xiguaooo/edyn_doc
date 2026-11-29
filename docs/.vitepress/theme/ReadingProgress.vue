@@ -41,6 +41,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll', onScroll)
   window.removeEventListener('resize', onScroll)
   if (raf) cancelAnimationFrame(raf)
+  document.body.classList.remove('is-scrolled')
+  scrolled = false
 })
 </script>
 

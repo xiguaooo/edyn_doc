@@ -1,0 +1,327 @@
+/* ---------- 导航栏 ------------------------------ */
+
+.VPNav {
+  --vp-nav-height: 72px;
+  --vp-nav-logo-height: 38px;
+}
+
+.VPNavBar {
+  position: relative;
+  z-index: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent !important;
+  transition: background .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease);
+}
+
+.VPNavBar > .wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+.VPNavBar::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  /* 曾经用 backdrop-filter 做毛玻璃。纸底色本来就接近纯色，模糊几乎看不出，
+     但滚动时每一帧都要重算整个顶栏的模糊，代价全花在看不见的地方。 */
+  background: color-mix(in srgb, var(--paper) 96%, transparent);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 顶栏下沿的一道暖金细光 */
+.VPNavBar::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(201 164 79 / .5) 22%, rgb(176 58 38 / .35) 50%, rgb(201 164 79 / .5) 78%, transparent);
+  opacity: .5;
+}
+
+.VPNavBar.has-sidebar .curtain { display: none; }
+
+.VPNavBar .container {
+  max-width: 1440px;
+}
+
+.VPNavBarTitle {
+  padding-right: 8px;
+}
+
+.VPNavBarTitle .title {
+  border-bottom: none;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: .13em;
+  color: var(--ink);
+  transition: color .3s var(--ease);
+}
+
+.VPNavBarTitle:hover .title { color: var(--red); }
+
+.VPNavBarTitle .logo {
+  width: 38px;
+  height: 38px;
+  margin-right: 13px;
+  border-radius: 10px;
+  transition: transform .5s var(--ease), filter .5s var(--ease);
+  filter: drop-shadow(0 2px 4px rgb(52 40 18 / .18));
+}
+
+.VPNavBarTitle:hover .logo {
+  transform: rotate(-4deg) scale(1.06);
+  filter: drop-shadow(0 5px 10px rgb(52 40 18 / .26));
+}
+
+/* 滚动后顶栏收紧，把版面还给内容 */
+body.is-scrolled .VPNavBarTitle .logo {
+  width: 32px;
+  height: 32px;
+  transform: none;
+}
+
+body.is-scrolled .VPNavBar::before {
+  box-shadow: 0 10px 30px -22px rgb(52 40 18 / .55);
+}
+
+.dark body.is-scrolled .VPNavBar::before {
+  box-shadow: 0 12px 32px -20px rgb(0 0 0 / .8);
+}
+
+.dark .VPNavBarTitle .logo { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .5)); }
+
+/* 导航链接：下划线自中间生长 */
+.VPNavBarMenuLink {
+  position: relative;
+  padding-bottom: 2px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+  transition: color .25s var(--ease);
+}
+
+.VPNavBarMenuLink::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  transform: translateX(-50%);
+  transition: width .32s var(--ease), opacity .32s var(--ease);
+  opacity: 0;
+}
+
+.VPNavBarMenuLink:hover,
+.VPNavBarMenuLink.active {
+  color: var(--red);
+}
+
+/* VitePress 自己的规则更具体，会把链接压回正文色；这里补一条同权重的。
+   深色下改用字面色，避免变量在切换主题时解析成浅色值。 */
+.VPNavBar .VPNavBarMenuLink { color: var(--ink-2); }
+.VPNavBar .VPNavBarMenuLink:hover,
+.VPNavBar .VPNavBarMenuLink.active { color: var(--red); }
+
+.dark .VPNavBar .VPNavBarMenuLink { color: #b9b09a; }
+.dark .VPNavBar .VPNavBarMenuLink:hover,
+.dark .VPNavBar .VPNavBarMenuLink.active { color: #dd7a5f; }
+.dark .VPNavBarAppearance,
+.dark .VPNavBarSocialLinks { color: #b9b09a; }
+
+.VPNavBarMenuLink:hover::after,
+.VPNavBarMenuLink.active::after {
+  width: 62%;
+  opacity: 1;
+}
+
+.VPNavBarAppearance,
+.VPNavBarSocialLinks {
+  color: var(--ink-2);
+}
+
+.VPSwitchAppearance .check {
+  background: var(--card);
+  border: 1px solid var(--line-2);
+}
+
+/* ---------- 搜索框 ------------- */
+
+.DocSearch-Button {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--card) 70%, transparent) !important;
+  box-shadow: var(--sh-1), var(--sh-inset);
+  transition: border-color .28s var(--ease), box-shadow .28s var(--ease), transform .28s var(--ease);
+}
+
+.DocSearch-Button:hover {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 0 3px rgb(176 58 38 / .12), var(--sh-2);
+  transform: translateY(-1px);
+}
+
+.DocSearch-Button .DocSearch-Search-Icon { color: var(--ink-3); }
+.DocSearch-Button-Placeholder { font-size: 13px; color: var(--ink-3); }
+.DocSearch-Button-Keys { border: none !important; }
+
+.DocSearch-Button-Key {
+  min-width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-2) !important;
+  border-radius: 5px !important;
+  background: var(--paper-2) !important;
+  color: var(--ink-3) !important;
+  box-shadow: none !important;
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 18px;
+}
+
+/* ---------- 阅读进度条 ---------- */
+
+.read-progress {
+  position: fixed;
+  z-index: 60;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  pointer-events: none;
+  background: transparent;
+}
+
+.read-progress i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--red) 55%, #d8843f);
+  box-shadow: 0 0 12px rgb(176 58 38 / .55);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+/* ---------- 侧边栏 -------------- */
+
+.VPSidebar {
+  position: relative;
+  z-index: 0;
+  background: transparent;
+  padding-bottom: 40px;
+}
+
+.VPSidebar .nav,
+.VPSidebar .curtain {
+  position: relative;
+  z-index: 1;
+}
+
+.VPSidebar::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  pointer-events: none;
+}
+
+.VPSidebar .nav {
+  padding-top: 8px;
+}
+
+.VPSidebarItem .text {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .02em;
+  color: var(--ink-2);
+  transition: color .25s var(--ease), transform .25s var(--ease);
+}
+
+.VPSidebarItem .item:hover .text { color: var(--ink); }
+
+.VPSidebarItem.level-1 > .item > .text,
+.VPSidebarItem.level-0 > .item > .text {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .18em;
+  color: var(--ink-3);
+  text-transform: none;
+}
+
+.VPSidebarItem.level-0 > .item {
+  padding-bottom: 4px;
+}
+
+.VPSidebarItem.level-0 > .item > .text::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 9px;
+  vertical-align: 2px;
+  background: var(--red);
+  transform: rotate(45deg);
+  opacity: .8;
+}
+
+.VPSidebarItem.is-link > .item {
+  position: relative;
+  margin: 1px 0;
+  padding: 3px 0 3px 14px;
+  border-radius: 0 6px 6px 0;
+  transition: background .25s var(--ease);
+}
+
+.VPSidebarItem.is-link > .item::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 0;
+  background: linear-gradient(180deg, var(--red), var(--gold));
+  border-radius: 2px;
+  transform: translateY(-50%);
+  transition: height .28s var(--ease);
+}
+
+.VPSidebarItem.is-link > .item:hover {
+  background: color-mix(in srgb, var(--paper-2) 70%, transparent);
+}
+
+.VPSidebarItem.is-link > .item:hover::before { height: 70%; }
+
+.VPSidebarItem.is-link > .item.is-active {
+  background: linear-gradient(90deg, rgb(176 58 38 / .1), transparent 88%);
+}
+
+.VPSidebarItem.is-link > .item.is-active::before { height: 100%; }
+.VPSidebarItem.is-link > .item.is-active .text { color: var(--red); font-weight: 700; }
+
+/* ---------- 本地导航（移动端折叠条） ---------- */
+
+.VPLocalNav {
+  border-bottom: 1px solid var(--line);
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.VPLocalNav .menu,
+.VPLocalNav .VPLocalNavOutlineDropdown button {
+  color: var(--ink-2);
+}
+

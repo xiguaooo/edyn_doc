@@ -13,6 +13,22 @@ next:
 >
 > 项目仓库：[xiguaooo/edyn_doc](https://github.com/xiguaooo/edyn_doc)
 
+## 2026-11-29
+
+### 工程修复：换行误报、CI 校验、跨平台缩略图与样式拆分
+
+**变更类型：** 工程实现 / 视觉 / 文档
+
+- **`evidence:check` 误报**：`scripts/evidence-manifest.mjs` 的 `--check` 原先直接做字符串全等比较。生成物始终以 LF 写出，但 Windows 上 `core.autocrlf=true` 会把它 checkout 成 CRLF，于是每次检查都被判成「不同步」。现在比较前先归一化 `\r\n` → `\n`，非 `--check` 分支也只在内容真正变化时才写盘。新增 `.gitattributes`，把 `evidence-manifest.ts` 固定为 LF。
+- **CI 校验**：`.github/workflows/deploy.yml` 在 `docs:build` 之前加 `npm run evidence:check`。此前 `prebuild` 会先重新生成清单，清单没提交也照样全绿。
+- **缩略图跨平台**：`scripts/evidence-thumbs.mjs` 由 macOS `sips` 改为 `sharp`，Windows / macOS / Linux 行为一致；增加 EXIF 方向纠正、单张失败报错并在结束时以非零码退出。`sharp` 仅作为 devDependency，只在构建前脚本使用。
+- **`ReadingProgress.vue`**：卸载时移除 `body.is-scrolled` 并重置滚动标记，避免热更新/复用后状态残留。
+- **缩略图尺寸属性**：`EvidenceImage` / `EvidenceGallery` / `ArchiveHome` 的 `<img>` 去掉写死的 `width="440" height="440"`。缩略图是「最长边 440、保持比例」，写死方形会给出错误的固有宽高比；显示尺寸一直由 CSS 固定高度 + `object-fit: cover` 控制，不受影响。
+- **样式拆分**：`docs/.vitepress/theme/style.css`（2501 行）按区域拆成 `base` / `chrome` / `doc` / `home` / `evidence` / `lightbox` / `responsive` 七个文件，`index.ts` 按原顺序引入，产出与原文件逐字节等价。
+- **文档**：`README.md`、`AGENTS.md` 同步目录树、命令列表、文件清单与「缩略图为什么用 sharp」的决策记录。
+
+**验证：** `npm run evidence:check` 连续两次通过（含 CRLF 归一化回归）；`npm run evidence:thumbs` 跳过 228 张已有缩略图；`npx vitepress build docs` 通过，产物 CSS 中 `--paper` → `.lb-scrim` → `prefers-reduced-motion` 的顺序正确。
+
 ## 2026-11-01
 
 ### 性能、响应式与交互打磨

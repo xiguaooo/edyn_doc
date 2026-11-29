@@ -56,7 +56,7 @@
 | 持续部署 | GitHub Actions | — | 推送 `main` 自动构建并发布到 GitHub Pages |
 | 运行时 | Node.js | `22` | CI 构建环境 |
 
-项目零运行时依赖，唯一的 devDependency 就是 VitePress 本身。所有自定义逻辑都在 VitePress 的主题扩展层内完成。
+项目零运行时依赖。devDependency 只有两个：VitePress 负责站点，sharp 只在构建前的缩略图脚本里用。所有自定义逻辑都在 VitePress 的主题扩展层内完成。
 
 ---
 
@@ -71,8 +71,14 @@ edyn_doc/
 │   ├── .vitepress/
 │   │   ├── config.mts                  # VitePress 配置（站点元信息、导航、侧边栏、搜索）
 │   │   └── theme/
-│   │       ├── index.ts                # 主题入口：注册全局组件 + 注入灯箱
-│   │       ├── style.css              # 视觉系统：纸 / 墨 / 朱印 配色与全部自定义样式
+│   │       ├── index.ts                # 主题入口：注册全局组件 + 注入灯箱 + 按序引入样式
+│   │       ├── base.css                # 变量、纸纹底、选区、滚动条、焦点环
+│   │       ├── chrome.css              # 顶栏、搜索框、阅读进度条、侧边栏、移动端折叠条
+│   │       ├── doc.css                 # 正文排版、表格/引用/代码、右侧大纲、翻页、页脚
+│   │       ├── home.css                # 首页：书脊、Hero、印章、章节行、预览带、入口卡片
+│   │       ├── evidence.css            # 截图档案网格与正文插图
+│   │       ├── lightbox.css            # 全屏灯箱样式
+│   │       ├── responsive.css          # 全部媒体查询与减动效分支（必须最后引入）
 │   │       ├── ArchiveHome.vue         # 首页组件：书脊、章节行、入口卡片
 │   │       ├── EvidenceGallery.vue     # 截图档案网格：全部缩略图 + 编号筛选
 │   │       ├── EvidenceImage.vue       # 单张截图组件：懒加载缩略图 + 点击打开灯箱
@@ -84,6 +90,8 @@ edyn_doc/
 │   │   ├── evidence/
 │   │   │   ├── image1.jpeg             # 原始截图（jpeg / jpg / png 混合）
 │   │   │   └── ... image228.jpeg
+│   │   ├── evidence-thumb/
+│   │   │   └── image1.jpg … image228.jpg  # 440px 缩略图（脚本生成，供列表与灯箱缩略图条）
 │   │   ├── mark.svg                    # 站点标识（朱印方形 logo）
 │   │   └── favicon.ico
 │   ├── index.md                        # 首页 Markdown（加载 ArchiveHome 组件）
@@ -99,7 +107,8 @@ edyn_doc/
 │       ├── structure.md                # 群体与称呼
 │       └── foreword.md                 # 前言与鸣谢
 ├── scripts/
-│   └── evidence-manifest.mjs           # 扫描截图目录、校验编号、生成 manifest
+│   ├── evidence-manifest.mjs           # 扫描截图目录、校验编号、生成 manifest
+│   └── evidence-thumbs.mjs             # 用 sharp 生成 440px 缩略图（跨平台）
 ├── package.json
 └── README.md                           # 你正在读的这个文件
 ```
@@ -326,7 +335,7 @@ next: /history/interim
 git clone https://github.com/xiguaooo/edyn_doc.git
 cd edyn_doc
 
-# 安装依赖（唯一依赖是 VitePress）
+# 安装依赖（VitePress + sharp）
 npm install
 
 # 启动开发服务器（默认 http://localhost:5173）
@@ -337,6 +346,9 @@ npm run evidence:manifest
 
 # 只校验清单与截图目录是否同步，不写入
 npm run evidence:check
+
+# 重新生成 440px 缩略图（docs:dev / docs:build 会自动执行）
+npm run evidence:thumbs
 ```
 
 ### 构建静态站
@@ -443,9 +455,9 @@ permissions:
 
 1. 把图片文件放进 `docs/public/evidence/`，命名为 `image<编号>.<扩展名>`
 2. 在章节 Markdown 里引用它
-3. 跑 `npm run docs:dev` 或 `npm run docs:build`（两者会自动执行 `npm run evidence:manifest`）
+3. 跑 `npm run docs:dev` 或 `npm run docs:build`（两者会自动执行 `npm run evidence:manifest` 与 `npm run evidence:thumbs`）
 
-第 3 步生成的 `docs/.vitepress/theme/evidence-manifest.ts` 需要一并提交，这样 diff 里能直接看到编号和扩展名的变化。
+第 3 步生成的 `docs/.vitepress/theme/evidence-manifest.ts` 和 `docs/public/evidence-thumb/` 里的新缩略图都需要一并提交，这样 diff 里能直接看到编号、扩展名和缩略图的变化。
 
 **脚本会在以下情况直接失败**，而不是留到上线后才发现：
 
@@ -508,7 +520,7 @@ VitePress 基于 Vite + Vue 3，开发热更新极快，原生支持在 Markdown
 
 ### 为什么不用 UI 框架？
 
-整站只有一个依赖（VitePress），我们不希望为了几个按钮和卡片引入 Element Plus 或 TailwindCSS。CSS 变量已经足够构建一套完整的视觉系统，而且零运行时开销、零构建配置。`style.css` 总共约 600 行手工 CSS，覆盖了亮暗双模、响应式、动画、灯箱样式。
+整站只有一个运行时依赖（VitePress），我们不希望为了几个按钮和卡片引入 Element Plus 或 TailwindCSS。CSS 变量已经足够构建一套完整的视觉系统，而且零运行时开销、零构建配置。样式按区域拆成 7 个 CSS 文件（`base` / `chrome` / `doc` / `home` / `evidence` / `lightbox` / `responsive`），由 `index.ts` 按固定顺序引入，合计约 2500 行手工 CSS，覆盖亮暗双模、响应式、动画与灯箱。
 
 ### 为什么图片扩展名不统一？
 
@@ -517,6 +529,10 @@ VitePress 基于 Vite + Vue 3，开发热更新极快，原生支持在 Markdown
 ### 为什么编号清单要生成而不是手写？
 
 手写映射表必然腐化：加一张图要同步改扩展名表、画廊总数、灯箱总数、正文文案四五处，漏一处就是坏图或错的计数。改成扫描目录生成后，图片文件本身成为唯一事实来源，新增图片只需「放文件 + 写引用」，脚本还会反过来校验编号连续性、重复与正文引用是否存在。
+
+### 为什么缩略图用 sharp 而不是系统命令？
+
+早期版本调 macOS 自带的 `sips` 生成缩略图，非 macOS 环境直接跳过——Windows 上新增图片后缩略图不会更新，线上就会继续用旧图。改用 `sharp`（libvips 的 Node 绑定）后三平台行为一致，且只在构建前的脚本里用到，不进运行时包。脚本仍然保留增量判断（缩略图比原图新就跳过）和残留清理，并尊重 EXIF 方向，避免手机竖拍素材躺倒。
 
 ### 为什么灯箱用 Pointer Events 而不是 Mouse Events？
 
@@ -529,8 +545,14 @@ Pointer Events 统一了鼠标、触摸和笔输入。用 `setPointerCapture` �
 | 文件 | 行数 | 职责 |
 | --- | --- | --- |
 | `docs/.vitepress/config.mts` | ~50 | 站点配置：标题、导航、侧边栏、搜索、页脚 |
-| `docs/.vitepress/theme/index.ts` | ~25 | 主题入口：继承默认主题、注册全局组件、注入灯箱 |
-| `docs/.vitepress/theme/style.css` | ~600 | 完整视觉系统：配色、字体、布局、动画、灯箱、响应式 |
+| `docs/.vitepress/theme/index.ts` | ~30 | 主题入口：继承默认主题、注册全局组件、按序引入样式 |
+| `docs/.vitepress/theme/base.css` | ~166 | 变量、纸纹底、选区、滚动条、焦点环 |
+| `docs/.vitepress/theme/chrome.css` | ~328 | 顶栏、搜索框、阅读进度条、侧边栏、移动端折叠条 |
+| `docs/.vitepress/theme/doc.css` | ~350 | 正文排版、表格/引用/代码、右侧大纲、翻页、页脚 |
+| `docs/.vitepress/theme/home.css` | ~870 | 首页：书脊、Hero、印章、章节行、预览带、入口卡片 |
+| `docs/.vitepress/theme/evidence.css` | ~218 | 截图档案网格与正文插图 |
+| `docs/.vitepress/theme/lightbox.css` | ~407 | 全屏灯箱 |
+| `docs/.vitepress/theme/responsive.css` | ~169 | 全部媒体查询与减动效分支 |
 | `docs/.vitepress/theme/ArchiveHome.vue` | ~120 | 首页：水印、书脊、Hero、章节列表、入口卡片 |
 | `docs/.vitepress/theme/EvidenceGallery.vue` | ~35 | 截图网格：筛选、计数、点击打开灯箱 |
 | `docs/.vitepress/theme/EvidenceImage.vue` | ~15 | 单张截图：懒加载缩略图 |

@@ -2,12 +2,19 @@
 // 原图保留不动（灯箱与「打开原图」仍指向原始文件）。
 //
 // 用法：npm run evidence:thumbs
-// 依赖 macOS 自带的 sips；非 macOS 环境会跳过并给出提示。
+// 依赖 devDependency sharp，Windows / macOS / Linux 行为一致。
 
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+let sharp
+try {
+  ({ default: sharp } = await import('sharp'))
+} catch {
+  console.log('跳过缩略图生成：未安装 sharp，请先运行 npm install。')
+  process.exit(0)
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const sourceDir = join(root, 'docs', 'public', 'evidence')
@@ -16,11 +23,6 @@ const MAX_EDGE = 440
 const QUALITY = 62
 
 const FILENAME = /^image(\d+[a-z]?)\.(jpe?g|png|gif|webp)$/i
-
-if (process.platform !== 'darwin') {
-  console.log('跳过缩略图生成：需要 macOS 的 sips。')
-  process.exit(0)
-}
 
 if (!existsSync(sourceDir)) {
   console.error(`找不到 ${relative(root, sourceDir)}`)
@@ -32,26 +34,30 @@ mkdirSync(thumbDir, { recursive: true })
 const sources = readdirSync(sourceDir).filter((name) => FILENAME.test(name))
 let built = 0
 let skipped = 0
+let failed = 0
 
 for (const name of sources) {
   const id = FILENAME.exec(name)[1]
   const from = join(sourceDir, name)
   const to = join(thumbDir, `image${id}.jpg`)
-  const fromStat = statSync(from)
 
-  if (existsSync(to) && statSync(to).mtimeMs >= fromStat.mtimeMs) {
+  if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) {
     skipped++
     continue
   }
 
-  execFileSync('sips', [
-    '-Z', String(MAX_EDGE),
-    '-s', 'format', 'jpeg',
-    '-s', 'formatOptions', String(QUALITY),
-    from,
-    '--out', to
-  ], { stdio: 'ignore' })
-  built++
+  try {
+    await sharp(from)
+      // 尊重 EXIF 方向：手机竖拍素材直接缩放会躺倒
+      .rotate()
+      .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: QUALITY, mozjpeg: true })
+      .toFile(to)
+    built++
+  } catch (error) {
+    failed++
+    console.error(`缩略图生成失败：${name} — ${error.message}`)
+  }
 }
 
 // 清掉源图已删除的残留缩略图
@@ -66,6 +72,9 @@ for (const name of readdirSync(thumbDir)) {
 
 console.log(
   `缩略图：新增/更新 ${built}，跳过 ${skipped}` +
+    (failed ? `，失败 ${failed}` : '') +
     (removed ? `，清理 ${removed}` : '') +
     `，共 ${sources.length} 张`
 )
+
+if (failed) process.exitCode = 1

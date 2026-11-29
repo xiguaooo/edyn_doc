@@ -208,8 +208,6 @@ onBeforeUnmount(() => {
           <img
             :src="evidenceThumb(id)"
             :alt="`原始材料 image${id}`"
-            width="440"
-            height="440"
             loading="lazy"
             decoding="async"
             @error="($event.target as HTMLImageElement).src = evidenceSource(id)"

@@ -24,6 +24,8 @@ next:
 - 更新日志中对应的历史条目一并移除。
 - 附录同步：`evidence/index.md` 的构成说明与编号规则、`structure.md` 底本词条、README 总数；`foreword.md` 的「Word 内嵌截图 219 张」指底本本身，维持不变。
 
+**提交：** [`3ebafd8`](https://github.com/xiguaooo/edyn_doc/commit/3ebafd8) · `docs: 应当事人要求下架 06-12 至 07-13 记述与材料`
+
 ### 灯箱与首页修复
 
 - 灯箱加载失败不再驻留缓存，舞台显示失败提示与重试按钮，预取同样容忍失败。

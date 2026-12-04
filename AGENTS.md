@@ -42,6 +42,14 @@ There is currently no separate unit-test or lint script. Always run `npm run doc
 
 Every user-visible update must also update `docs/changelog.md` in the same commit. Add a dated entry that names the affected pages or components, summarizes the behavior change, and records the validation command when relevant. Keep the changelog in reverse chronological order and do not wait for a later cleanup commit.
 
+The changelog is written from the commit history, not ahead of it. Follow this format:
+
+- `## YYYY-MM-DD` is the commit date. Never add a date heading for a day with no commits, and never pre-write entries for work that has not been committed.
+- Group by commit: one `### 主题` per commit (fold trivial chore/merge commits into the related entry), newest commit first within a day. The title states the outcome, not the process, and takes no trailing punctuation.
+- Bullets are one change each, verb-first and short. Put user-visible behavior first; keep only the technical conclusion that the diff link cannot convey.
+- End each entry with `**提交：** [`abc1234`](https://github.com/xiguaooo/edyn_doc/commit/abc1234) · \`subject\``, and add a `**验证：**` line when a command was actually run.
+- A commit cannot reference its own hash: the newest entry may ship without its `**提交：**` line; the next changelog-touching commit backfills it.
+
 ## Appendix Pages Must Stay in Sync
 
 The appendix pages (`docs/timeline.md`, `docs/about/structure.md`, `docs/about/foreword.md`, `docs/evidence/index.md`) are the first things readers check and the easiest to forget. Whenever a history chapter changes, check all of them **in the same commit**:

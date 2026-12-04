@@ -25,8 +25,6 @@ export const EVIDENCE: readonly EvidenceEntry[] = [
   { id: '55', ext: 'jpeg' }, { id: '56', ext: 'jpeg' }, { id: '57', ext: 'jpeg' },
   { id: '58', ext: 'jpeg' }, { id: '59', ext: 'jpeg' }, { id: '60', ext: 'png' },
   { id: '61', ext: 'jpeg' }, { id: '62', ext: 'jpeg' }, { id: '63', ext: 'jpeg' },
-  { id: '64', ext: 'jpg' }, { id: '65', ext: 'jpg' }, { id: '66', ext: 'jpg' },
-  { id: '67', ext: 'jpeg' }, { id: '68', ext: 'png' }, { id: '69', ext: 'png' },
   { id: '70', ext: 'png' }, { id: '71', ext: 'jpeg' }, { id: '72', ext: 'png' },
   { id: '73', ext: 'png' }, { id: '74', ext: 'jpeg' }, { id: '75', ext: 'jpeg' },
   { id: '76', ext: 'jpeg' }, { id: '77', ext: 'jpeg' }, { id: '78', ext: 'jpeg' },

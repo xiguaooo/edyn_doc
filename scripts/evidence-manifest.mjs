@@ -8,7 +8,12 @@ const outputFile = join(root, 'docs', '.vitepress', 'theme', 'evidence-manifest.
 const docsDir = join(root, 'docs')
 
 const FILENAME = /^image(\d+)([a-z]?)\.(jpe?g|png|gif|webp)$/
-const MARKDOWN_REF = /<EvidenceImage\s+(?::id="([^"]+)"|id="([^"]+)")\s*\/?>/g
+
+// 应当事人要求下架、编号保留不复用的图片在此登记，断号校验对其放行。
+// 2026-12-04：image64–image69。
+const DOCUMENTED_GAPS = new Set([64, 65, 66, 67, 68, 69])
+const MARKDOWN_TAG = /<EvidenceImage\b[^>]*>/g
+const ID_ATTRIBUTE = /\s(?::id|id)="([^"]+)"/
 const CODE_SPAN = /```[\s\S]*?```|`[^`\n]*`/g
 
 const errors = []
@@ -58,7 +63,7 @@ function scanEvidence() {
   const bases = new Set(entries.filter((e) => e.letter === '').map((e) => e.num))
   const maxBase = bases.size ? Math.max(...bases) : 0
   for (let n = 1; n <= maxBase; n++) {
-    if (!bases.has(n)) errors.push(`断号：缺少 image${n}，但存在编号更大的 image${maxBase}`)
+    if (!bases.has(n) && !DOCUMENTED_GAPS.has(n)) errors.push(`断号：缺少 image${n}，但存在编号更大的 image${maxBase}`)
   }
   for (const entry of entries) {
     if (entry.letter && !bases.has(entry.num)) {
@@ -84,8 +89,10 @@ function scanMarkdown(entries) {
       if (!entry.isFile() || !entry.name.endsWith('.md')) continue
 
       const text = readFileSync(path, 'utf8').replace(CODE_SPAN, '')
-      for (const match of text.matchAll(MARKDOWN_REF)) {
-        const id = match[1] ?? match[2]
+      for (const tag of text.matchAll(MARKDOWN_TAG)) {
+        const attr = ID_ATTRIBUTE.exec(tag[0])
+        if (!attr) continue
+        const id = attr[1]
         if (!known.has(id)) {
           errors.push(
             `${relative(root, path)} 引用了不存在的编号 image${id}；` +

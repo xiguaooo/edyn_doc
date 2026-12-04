@@ -2233,6 +2233,38 @@ body.is-scrolled .VPNavBar::before {
 
 @keyframes lb-spin { to { transform: rotate(360deg); } }
 
+/* 加载失败：失败结果不驻留缓存，这里给出重试入口 */
+.lb-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+  color: rgb(242 234 217 / .75);
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+
+.lb-error b {
+  color: #f6eeda;
+  font-variant-numeric: tabular-nums;
+}
+
+.lb-error button {
+  padding: 7px 18px;
+  border: 1px solid rgb(201 164 79 / .45);
+  border-radius: 999px;
+  background: rgb(201 164 79 / .08);
+  color: var(--gold-light);
+  font-size: 12.5px;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+
+.lb-error button:hover { background: rgb(201 164 79 / .16); }
+
 /* ---------- 底部 ---------- */
 
 .lb-foot {

@@ -14,7 +14,11 @@ const zoom = ref(1)
 const stage = ref<HTMLElement | null>(null)
 const strip = ref<HTMLElement | null>(null)
 const loading = ref(false)
+const failed = ref(false)
 const showStrip = ref(true)
+const dialog = ref<HTMLElement | null>(null)
+const closeBtn = ref<HTMLButtonElement | null>(null)
+let lastFocused: HTMLElement | null = null
 
 const total = EVIDENCE_COUNT
 const index = computed(() => EVIDENCE_IDS.indexOf(currentId.value))
@@ -63,9 +67,9 @@ function prepare(id: string): Promise<Stage> {
     const src = evidenceSource(id)
     const img = new Image()
     img.decoding = 'async'
-    const ready = new Promise<void>((resolve) => {
+    const ready = new Promise<void>((resolve, reject) => {
       img.onload = () => resolve()
-      img.onerror = () => resolve()
+      img.onerror = () => reject(new Error(`image${id} 加载失败`))
     })
     img.src = src
     await ready
@@ -75,6 +79,10 @@ function prepare(id: string): Promise<Stage> {
   })()
 
   cache.set(id, task)
+  // 失败不驻留缓存：否则一次网络抖动会让这张图整场都打不开
+  task.catch(() => {
+    if (cache.get(id) === task) cache.delete(id)
+  })
   return task
 }
 
@@ -83,7 +91,7 @@ function prefetchAround(id: string) {
   const at = EVIDENCE_IDS.indexOf(id)
   for (const delta of [1, -1, 2, -2]) {
     const next = EVIDENCE_IDS[(at + delta + total) % total]
-    if (next && next !== id) void prepare(next)
+    if (next && next !== id) prepare(next).catch(() => {})
   }
 }
 
@@ -93,11 +101,22 @@ async function goTo(id: string) {
   currentId.value = id
   // 预取命中时几乎瞬时完成，不必闪一下转圈；超过 140ms 才显示
   loading.value = false
+  failed.value = false
 
   clearTimeout(slowTimer)
   slowTimer = window.setTimeout(() => { if (mine === token) loading.value = true }, 140)
 
-  const next = await prepare(id)
+  let next: Stage
+  try {
+    next = await prepare(id)
+  } catch {
+    if (mine !== token) return
+    clearTimeout(slowTimer)
+    loading.value = false
+    shown.value = null
+    failed.value = true
+    return
+  }
   if (mine !== token) return
 
   clearTimeout(slowTimer)
@@ -116,6 +135,9 @@ async function goTo(id: string) {
 function openAt(evidence: { src?: string; id?: string }) {
   const id = evidence.id ?? evidence.src?.match(/image(\d+[a-z]?)\./)?.[1]
   if (!id) return
+  if (!open.value) {
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
+  }
   open.value = true
   document.body.style.overflow = 'hidden'
   void goTo(id)
@@ -126,6 +148,9 @@ function close() {
   document.body.style.overflow = ''
   zoom.value = 1
   shown.value = null
+  failed.value = false
+  if (lastFocused?.isConnected) lastFocused.focus({ preventScroll: true })
+  lastFocused = null
 }
 
 function navigate(delta: number) {
@@ -135,6 +160,10 @@ function navigate(delta: number) {
 
 function jumpTo(id: string) {
   if (id !== currentId.value) void goTo(id)
+}
+
+function retry() {
+  void goTo(currentId.value)
 }
 
 function scrollStripToCurrent() {
@@ -228,6 +257,8 @@ function onOpen(event: Event) {
 }
 
 function onDocumentClick(event: MouseEvent) {
+  // 修饰键/非左键交给浏览器默认行为（新标签打开原图等）
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const target = event.target as HTMLElement | null
   const anchor = target?.closest<HTMLAnchorElement>('a')
   if (!anchor || !anchor.closest('.vp-doc') || anchor.hasAttribute('download')) return
@@ -240,10 +271,36 @@ function onDocumentClick(event: MouseEvent) {
   openAt({ src: href })
 }
 
+/* Tab 在灯箱内循环：遮罩后面的页面元素不该被点到 */
+function trapFocus(event: KeyboardEvent) {
+  const root = dialog.value
+  if (!root) return
+  const focusable = [...root.querySelectorAll<HTMLElement>('button, a[href]')]
+    .filter((el) => el.tabIndex >= 0 && el.offsetParent !== null)
+  if (!focusable.length) return
+  const first = focusable[0]
+  const last = focusable[focusable.length - 1]
+  const active = document.activeElement
+  if (!(active instanceof HTMLElement) || !root.contains(active)) {
+    event.preventDefault()
+    const target = event.shiftKey ? last : first
+    target.focus({ preventScroll: true })
+    return
+  }
+  if (event.shiftKey && active === first) {
+    event.preventDefault()
+    last.focus({ preventScroll: true })
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first.focus({ preventScroll: true })
+  }
+}
+
 function onKeydown(event: KeyboardEvent) {
   if (!open.value) return
   const k = event.key
   if (k === 'Escape') { event.preventDefault(); close(); return }
+  if (k === 'Tab') { trapFocus(event); return }
   if (k === 'ArrowLeft') { event.preventDefault(); navigate(-1); return }
   if (k === 'ArrowRight') { event.preventDefault(); navigate(1); return }
   if (k === '+' || k === '=') { event.preventDefault(); adjustZoom(0.25); return }
@@ -274,11 +331,17 @@ watch(showStrip, (value) => {
 })
 
 watch(open, async (value) => {
-  if (!value) return
+  if (!value) {
+    // 遮罩树是 v-if，关闭即销毁；不断开的话 observer 会一直挂在已卸载的节点上
+    ro?.disconnect()
+    ro = null
+    return
+  }
   await nextTick()
   onResize()
   setupThumbObserver()
   scrollStripToCurrent()
+  closeBtn.value?.focus({ preventScroll: true })
   const el = stage.value
   if (el && !ro) {
     ro = new ResizeObserver(onResize)
@@ -308,7 +371,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="lb">
-      <div v-if="open" class="lb" role="dialog" aria-modal="true" :aria-label="label">
+      <div v-if="open" ref="dialog" class="lb" role="dialog" aria-modal="true" :aria-label="label">
         <span class="lb-scrim" aria-hidden="true" @click="close"></span>
 
         <header class="lb-bar">
@@ -363,7 +426,7 @@ onBeforeUnmount(() => {
                   <path d="M9.4 2H14v4.6M13.6 2.4 7.6 8.4" />
                 </svg>
               </a>
-              <button type="button" class="lb-ico lb-close" title="关闭（Esc）" aria-label="关闭" @click="close">
+              <button ref="closeBtn" type="button" class="lb-ico lb-close" title="关闭（Esc）" aria-label="关闭" @click="close">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
                   <path d="M3.6 3.6 12.4 12.4M12.4 3.6 3.6 12.4" />
                 </svg>
@@ -401,6 +464,10 @@ onBeforeUnmount(() => {
               />
             </div>
             <span class="lb-spin" aria-hidden="true"></span>
+            <div v-if="failed" class="lb-error" role="status">
+              <p><b>image{{ currentId }}</b> 加载失败</p>
+              <button type="button" @click="retry">重试</button>
+            </div>
           </div>
 
           <button type="button" class="lb-nav next" title="下一张（→）" aria-label="下一张" @click="navigate(1)">
@@ -429,6 +496,7 @@ onBeforeUnmount(() => {
             :aria-label="`跳转到 image${id}`"
             :aria-current="id === currentId"
             :data-id="id"
+            tabindex="-1"
             @click="jumpTo(id)"
           >
             <img v-if="loadedThumbs.has(id)" :src="evidenceThumb(id)" :alt="`image${id}`" loading="lazy" decoding="async" />

@@ -41,7 +41,16 @@ function openEvidence(id: string) {
   }))
 }
 
+/* 缩略图缺失时退回原图；只退一次，原图也失败就停，避免 error 循环 */
+function fallbackImg(event: Event, id: string) {
+  const img = event.target as HTMLImageElement
+  if (img.dataset.fallback) return
+  img.dataset.fallback = '1'
+  img.src = evidenceSource(id)
+}
+
 let raf = 0
+let rectRaf = 0
 let io: IntersectionObserver | null = null
 let rect: DOMRect | null = null
 let pointer: { x: number; y: number } | null = null
@@ -49,6 +58,15 @@ let allowTilt = true
 
 function refreshRect() {
   rect = root.value?.getBoundingClientRect() ?? null
+}
+
+/* 滚动/缩放时合帧测量：每个 scroll 事件都读布局会强制整页重排 */
+function scheduleRefresh() {
+  if (rectRaf) return
+  rectRaf = requestAnimationFrame(() => {
+    rectRaf = 0
+    refreshRect()
+  })
 }
 
 function onPointerEnter(event: PointerEvent) {
@@ -107,15 +125,16 @@ onMounted(() => {
   }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' })
   document.querySelectorAll('.archive-home [data-reveal]').forEach((el) => io?.observe(el))
 
-  window.addEventListener('scroll', refreshRect, { passive: true })
-  window.addEventListener('resize', refreshRect, { passive: true })
+  window.addEventListener('scroll', scheduleRefresh, { passive: true })
+  window.addEventListener('resize', scheduleRefresh, { passive: true })
 })
 
 onBeforeUnmount(() => {
   io?.disconnect()
-  window.removeEventListener('scroll', refreshRect)
-  window.removeEventListener('resize', refreshRect)
+  window.removeEventListener('scroll', scheduleRefresh)
+  window.removeEventListener('resize', scheduleRefresh)
   if (raf) cancelAnimationFrame(raf)
+  if (rectRaf) cancelAnimationFrame(rectRaf)
 })
 </script>
 
@@ -212,7 +231,7 @@ onBeforeUnmount(() => {
             height="440"
             loading="lazy"
             decoding="async"
-            @error="($event.target as HTMLImageElement).src = evidenceSource(id)"
+            @error="fallbackImg($event, id)"
           />
           <span>image{{ id }}</span>
         </button>

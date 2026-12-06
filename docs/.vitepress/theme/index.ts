@@ -1,6 +1,14 @@
 import { defineComponent, h } from 'vue'
 import DefaultTheme from 'vitepress/theme'
-import './style.css'
+// 样式按区域拆分，import 顺序即层叠顺序，勿调整：
+// responsive.css 必须最后，才能覆盖前面各段并在窄屏/减动效时生效。
+import './base.css'
+import './chrome.css'
+import './doc.css'
+import './home.css'
+import './evidence.css'
+import './lightbox.css'
+import './responsive.css'
 import EvidenceGallery from './EvidenceGallery.vue'
 import EvidenceLightbox from './EvidenceLightbox.vue'
 import EvidenceImage from './EvidenceImage.vue'

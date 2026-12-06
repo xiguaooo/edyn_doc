@@ -20,8 +20,6 @@ function fallback(event: Event) {
     <img
       :src="thumb"
       :alt="`原始材料 image${imageId}`"
-      width="440"
-      height="440"
       loading="lazy"
       decoding="async"
       @error="fallback"

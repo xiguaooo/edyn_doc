@@ -24,6 +24,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # prebuild 会先跑 evidence:manifest，清单未提交时 CI 仍会全绿；
+      # 这里显式校验一次，让「清单与截图目录不同步」在 CI 失败。
+      - run: npm run evidence:check
       - run: npm run docs:build
         env:
           VITEPRESS_BASE: /edyn_doc/

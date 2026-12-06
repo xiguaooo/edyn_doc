@@ -1,0 +1,349 @@
+/* ---------- 正文排版 -------------- */
+
+/* VitePress 用 scoped 属性选择器定了 688px，这里要抬优先级才能盖住 */
+.VPDoc .content-container { max-width: 736px !important; }
+
+/* 截图档案是图墙，正文的阅读行宽在这里不合适 */
+.VPDoc:has(.evidence-gallery) .content-container { max-width: 1180px !important; }
+
+.vp-doc {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.95;
+}
+
+.vp-doc > :first-child { margin-top: 0; }
+
+.vp-doc h1,
+.vp-doc h2,
+.vp-doc h3,
+.vp-doc h4 {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 900;
+  letter-spacing: .03em;
+}
+
+.vp-doc h1 {
+  margin-bottom: 26px;
+  font-size: clamp(30px, 3.6vw, 40px);
+  line-height: 1.28;
+  letter-spacing: .05em;
+}
+
+.vp-doc h2 {
+  position: relative;
+  margin-top: 66px;
+  margin-bottom: 20px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  font-size: 26px;
+  line-height: 1.4;
+}
+
+/* h2 左侧的朱色短竖条 */
+.vp-doc h2::before {
+  content: "";
+  position: absolute;
+  top: 34px;
+  left: -16px;
+  width: 4px;
+  height: 22px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--red), color-mix(in srgb, var(--gold) 70%, var(--red)));
+}
+
+.vp-doc h3 {
+  margin-top: 38px;
+  margin-bottom: 12px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.vp-doc h3::before {
+  content: "§";
+  margin-right: 8px;
+  color: var(--gold);
+  font-size: 15px;
+  font-weight: 400;
+  opacity: .7;
+}
+
+.vp-doc h4 {
+  margin-top: 28px;
+  font-size: 17px;
+}
+
+.vp-doc p,
+.vp-doc li {
+  line-height: 1.95;
+}
+
+.vp-doc p { margin: 18px 0; }
+
+.vp-doc strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.vp-doc em { color: var(--ink); }
+
+.vp-doc a {
+  color: var(--red);
+  text-decoration: none;
+  text-underline-offset: 4px;
+  background-image: linear-gradient(var(--red), var(--red));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: background-size .3s var(--ease), color .25s var(--ease);
+}
+
+.vp-doc a:hover {
+  background-size: 100% 1px;
+}
+
+.vp-doc ul,
+.vp-doc ol { padding-left: 1.35em; }
+
+.vp-doc li { margin: 8px 0; }
+
+.vp-doc li::marker { color: var(--gold); }
+
+.vp-doc hr {
+  height: 1px;
+  margin: 52px 0;
+  border: none;
+  background: linear-gradient(90deg, transparent, var(--line-2) 18%, var(--line-2) 82%, transparent);
+}
+
+/* 引用块：档案摘录 */
+.vp-doc blockquote {
+  position: relative;
+  margin: 26px 0;
+  padding: 20px 24px 20px 30px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  border-radius: 0 10px 10px 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--paper-2) 82%, transparent), color-mix(in srgb, var(--paper-2) 52%, transparent));
+  box-shadow: var(--sh-inset);
+}
+
+.vp-doc blockquote::before {
+  content: "“";
+  position: absolute;
+  top: 2px;
+  left: 10px;
+  color: var(--red);
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1;
+  opacity: .22;
+}
+
+.vp-doc blockquote p {
+  margin: 6px 0;
+  color: var(--ink-2);
+}
+
+.vp-doc blockquote > :first-child { margin-top: 0; }
+.vp-doc blockquote > :last-child { margin-bottom: 0; }
+
+/* 表格：档案馆台账 */
+.vp-doc table {
+  display: table;
+  width: 100%;
+  margin: 26px 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 14.5px;
+  box-shadow: var(--sh-1);
+}
+
+.vp-doc th {
+  padding: 12px 16px;
+  border: none;
+  border-bottom: 1px solid var(--line-2);
+  background: linear-gradient(180deg, var(--paper-2), color-mix(in srgb, var(--paper-3) 60%, var(--paper-2)));
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.vp-doc td {
+  padding: 11px 16px;
+  border: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  vertical-align: top;
+}
+
+.vp-doc tr:last-child td { border-bottom: none; }
+.vp-doc tr:nth-child(2n) { background: color-mix(in srgb, var(--paper-2) 42%, transparent); }
+.vp-doc tbody tr { transition: background .2s var(--ease); }
+.vp-doc tbody tr:hover { background: color-mix(in srgb, var(--red) 6%, transparent); }
+
+/* 代码 */
+.vp-doc div[class*="language-"] {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  box-shadow: var(--sh-2);
+}
+
+.vp-doc :not(pre) > code {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper-2);
+  color: var(--red-deep);
+  font-size: .88em;
+}
+
+.dark .vp-doc :not(pre) > code { color: var(--gold-light); }
+
+/* 图片 */
+.vp-doc img {
+  border-radius: 10px;
+}
+
+/* 自定义容器 */
+.vp-doc .custom-block {
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  box-shadow: var(--sh-1), var(--sh-inset);
+  font-size: 15px;
+}
+
+.vp-doc .custom-block .custom-block-title { font-weight: 700; letter-spacing: .04em; }
+.vp-doc .custom-block.tip { border-color: color-mix(in srgb, var(--green) 40%, var(--line-2)); }
+.vp-doc .custom-block.warning { border-color: color-mix(in srgb, var(--gold) 45%, var(--line-2)); }
+.vp-doc .custom-block.danger { border-color: color-mix(in srgb, var(--red) 45%, var(--line-2)); }
+
+/* 标题锚点 */
+.vp-doc .header-anchor {
+  color: var(--line-2);
+  transition: color .25s var(--ease), transform .25s var(--ease);
+}
+
+.vp-doc .header-anchor:hover { color: var(--red); }
+.vp-doc h2:hover .header-anchor,
+.vp-doc h3:hover .header-anchor { transform: translateX(-2px); }
+
+/* ---------- 右侧大纲 -------------- */
+
+.VPDocAsideOutline .outline-title {
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  color: var(--ink-3);
+}
+
+.VPDocAsideOutline .outline-marker {
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--red), var(--gold));
+}
+
+.VPDocAsideOutline .outline-link {
+  padding: 4px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-3);
+  transition: color .25s var(--ease), transform .25s var(--ease);
+}
+
+.VPDocAsideOutline .outline-link:hover { color: var(--ink); transform: translateX(2px); }
+.VPDocAsideOutline .outline-link.active { color: var(--red); font-weight: 600; }
+
+.VPDocAside .spacer { border-left: 1px solid var(--line); }
+
+/* ---------- 上一页 / 下一页 ------------- */
+
+.VPDocFooter {
+  margin-top: 72px;
+  border-top: 1px solid var(--line);
+  padding-top: 22px;
+}
+
+.VPDocFooter .prev-next {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.VPDocFooter .pager-link {
+  position: relative;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow: var(--sh-1), var(--sh-inset);
+  transition: transform .32s var(--ease), border-color .32s var(--ease), box-shadow .32s var(--ease);
+  overflow: hidden;
+}
+
+.VPDocFooter .pager-link::after {
+  content: "";
+  position: absolute;
+  inset: auto -30% -70% auto;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(176 58 38 / .14), transparent 70%);
+  opacity: 0;
+  transition: opacity .4s var(--ease);
+}
+
+.VPDocFooter .pager-link:hover {
+  border-color: var(--line-2);
+  transform: translateY(-2px);
+  box-shadow: var(--sh-2);
+}
+
+.VPDocFooter .pager-link:hover::after { opacity: 1; }
+
+.VPDocFooter .pager-link .desc {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--ink-3);
+}
+
+.VPDocFooter .pager-link .title {
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: .04em;
+}
+
+/* ---------- 页脚 -------------- */
+
+.VPFooter {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-2) 40%, transparent);
+}
+
+.VPFooter .message {
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: .1em;
+  color: var(--ink-2);
+}
+
+.VPFooter .copyright {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+}
+

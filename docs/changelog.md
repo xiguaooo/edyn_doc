@@ -15,6 +15,20 @@ next:
 >
 > 本日志按提交日期倒序编排：日期即提交日期，每个条目末尾附仓库中的对应提交；尚未提交的改动不预先写入。
 
+## 2026-12-06
+
+### 工程修复：换行误报、CI 校验、跨平台缩略图与样式拆分
+
+- `evidence:check` 不再把 Windows 上的 CRLF checkout 误判为「清单不同步」：比较前归一化换行，并新增 `.gitattributes` 把 `evidence-manifest.ts` 固定为 LF。
+- CI 在 `docs:build` 前显式跑 `evidence:check`，清单未提交时不再因 `prebuild` 自动重生成而全绿。
+- 缩略图改由 `sharp` 生成，Windows / macOS / Linux 行为一致，补 EXIF 方向纠正，单张失败以非零码退出；`sharp` 仅作 devDependency。
+- 样式 `style.css`（2534 行）按区域拆成 `base` / `chrome` / `doc` / `home` / `evidence` / `lightbox` / `responsive` 七个文件，`index.ts` 按序引入，拼接后与原文件逐字节等价；灯箱失败提示样式随 `.lb-error` 迁入 `lightbox.css`。
+- `ReadingProgress.vue` 卸载时移除 `body.is-scrolled` 并重置滚动标记，避免状态残留。
+- 去掉 `EvidenceImage` / `EvidenceGallery` / `ArchiveHome` 缩略图 `<img>` 写死的 `width="440" height="440"`，避免方形固有宽高比让保持比例的缩略图变形；显示尺寸仍由 CSS 与 `object-fit` 控制。
+- 同步 `README.md`、`AGENTS.md` 的目录树、命令与文件清单；`.temp/` 加入 `.gitignore`。
+
+**验证：** `npm run evidence:check` 通过（含 CRLF 归一化回归）；`npm run evidence:thumbs` 跳过 222 张已有缩略图；`npm run docs:build` 通过。
+
 ## 2026-12-04
 
 ### 应当事人要求下架 06-12 至 07-13 的记述与材料

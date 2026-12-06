@@ -153,12 +153,16 @@ if (errors.length) {
 const next = render(entries)
 const previous = existsSync(outputFile) ? readFileSync(outputFile, 'utf8') : ''
 
+/* 本文件始终以 LF 写出，但 Windows 上 git（core.autocrlf=true）会把生成物
+   checkout 成 CRLF。比较前统一归一化，否则 --check 会误报「不同步」。 */
+const normalize = (text) => text.replace(/\r\n/g, '\n')
+
 if (process.argv.includes('--check')) {
-  if (previous !== next) {
+  if (normalize(previous) !== next) {
     console.error('evidence-manifest.ts 与 docs/public/evidence/ 不同步，请运行 npm run evidence:manifest。')
     process.exit(1)
   }
-} else if (previous !== next) {
+} else if (normalize(previous) !== next) {
   writeFileSync(outputFile, next, 'utf8')
   console.log(`已生成 ${relative(root, outputFile)}：${entries.length} 个编号`)
 }
